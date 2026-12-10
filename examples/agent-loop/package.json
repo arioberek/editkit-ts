@@ -12,7 +12,7 @@
     "editkit": "workspace:*"
   },
   "devDependencies": {
-    "@types/bun": "^1.1.13",
-    "typescript": "^5.7.2"
+    "@types/bun": "^1.4.5",
+    "typescript": "^5.9.3"
   }
 }

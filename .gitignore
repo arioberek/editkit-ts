@@ -9,3 +9,4 @@ dist
 coverage
 .changeset/pre.json
 .vercel
+.wrangler

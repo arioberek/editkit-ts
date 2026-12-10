@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { LiveDemo } from "./live-demo";
 
@@ -48,6 +49,10 @@ const RECIPES = [
     blurb: "streamEdits yields each completed edit. Flicker diffs into the UI live.",
   },
 ];
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default function HomePage() {
   return (

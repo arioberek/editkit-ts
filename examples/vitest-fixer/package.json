@@ -13,11 +13,11 @@
     "editkit": "workspace:*"
   },
   "devDependencies": {
-    "@ai-sdk/anthropic": "^3.0.0",
-    "@ai-sdk/openai": "^3.0.63",
-    "@types/bun": "^1.1.13",
-    "ai": "^6.0.182",
-    "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "@ai-sdk/anthropic": "^3.0.148",
+    "@ai-sdk/openai": "^3.0.148",
+    "@types/bun": "^1.4.5",
+    "ai": "^6.0.345",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9"
   }
 }

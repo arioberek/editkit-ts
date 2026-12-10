@@ -1,12 +1,23 @@
+import { getPageImage, source } from "@/lib/source";
+import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
+// Static export: one PNG per docs page is rendered at build time.
+export const revalidate = false;
+export const dynamicParams = false;
 
-export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
-  const title = searchParams.get("title") ?? "editkit";
-  const description =
-    searchParams.get("description") ?? "Robust LLM edit-format toolkit for TypeScript.";
+interface Props {
+  params: Promise<{ slug: string[] }>;
+}
+
+export async function GET(_req: Request, { params }: Props) {
+  const { slug } = await params;
+  // The last segment is always "image.png"; the rest is the page's slug.
+  const page = source.getPage(slug.slice(0, -1));
+  if (!page) notFound();
+
+  const title = page.data.title;
+  const description = page.data.description ?? "Robust LLM edit-format toolkit for TypeScript.";
 
   return new ImageResponse(
     <div
@@ -90,4 +101,8 @@ export async function GET(req: Request) {
     </div>,
     { width: 1200, height: 630 },
   );
+}
+
+export function generateStaticParams() {
+  return source.getPages().map((page) => ({ slug: getPageImage(page).segments }));
 }

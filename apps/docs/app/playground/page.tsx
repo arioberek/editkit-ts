@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Playground",
   description:
     "Paste an LLM response and a file map, run editkit's parser and applier in your browser. No backend, no API key.",
+  alternates: { canonical: "/playground" },
 };
 
 export default function PlaygroundPage() {

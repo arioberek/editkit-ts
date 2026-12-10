@@ -1,4 +1,4 @@
-import { source } from "@/lib/source";
+import { getPageImage, source } from "@/lib/source";
 import { getMDXComponents } from "@/mdx-components";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/page";
 import type { Metadata } from "next";
@@ -30,22 +30,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const page = source.getPage(slug);
   if (!page) return {};
-
-  const ogUrl = `/og?title=${encodeURIComponent(page.data.title)}&description=${encodeURIComponent(page.data.description ?? "")}`;
-
+  const image = getPageImage(page).url;
   return {
     title: page.data.title,
     description: page.data.description,
+    alternates: { canonical: page.url },
     openGraph: {
+      type: "article",
+      siteName: "editkit",
       title: page.data.title,
       description: page.data.description,
-      images: [{ url: ogUrl, width: 1200, height: 630, alt: page.data.title }],
+      url: page.url,
+      images: image,
     },
     twitter: {
       card: "summary_large_image",
       title: page.data.title,
       description: page.data.description,
-      images: [ogUrl],
+      images: image,
     },
   };
 }

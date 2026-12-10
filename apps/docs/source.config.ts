@@ -7,6 +7,10 @@ import {
 
 export const docs = defineDocs({
   dir: "content/docs",
+  docs: {
+    // Keeps each page's processed Markdown so /llms-full.txt can read it with getText("processed").
+    postprocess: { includeProcessedMarkdown: true },
+  },
 });
 
 const generator = createGenerator({

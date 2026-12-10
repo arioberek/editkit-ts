@@ -1,6 +1,6 @@
 # editkit docs
 
-Documentation site for [`editkit`](../../packages/editkit/). Built with [Fumadocs](https://fumadocs.dev) on Next.js. Deployed to Vercel.
+Documentation site for [`editkit`](../../packages/editkit/). Built with [Fumadocs](https://fumadocs.dev) on Next.js. Deployed to Cloudflare Workers as a static export.
 
 ## Local development
 
@@ -48,17 +48,25 @@ Adding a page:
 
 ## Deployment
 
-Connected to Vercel via the GitHub integration. **Project settings:**
+The site is a static export (`output: "export"` in `next.config.mjs`) served by Cloudflare
+Workers static assets. [`wrangler.jsonc`](./wrangler.jsonc) names the Worker (`editkit-docs`),
+points it at `./out` and attaches the custom domain `editkit.arielton.com`.
 
-- Root Directory: `apps/docs`
-- Framework Preset: Next.js (auto-detected)
-- Build Command: handled by `vercel.json` (`turbo run build --filter=editkit-docs`)
-- Install Command: leave blank — Vercel auto-runs `bun install` at the repo root because
-  it detects bun workspaces
-- Include source files outside the Root Directory: **enabled** (needs `packages/editkit/`)
+```bash
+# from the repo root: build the export into apps/docs/out
+bun run docs:build
 
-The first deploy needs to be done from the Vercel dashboard. After that, every push to
-`main` deploys to production; every PR gets a preview URL automatically.
+# then, from apps/docs:
+bun run preview         # wrangler dev, serves ./out locally
+bun run deploy          # wrangler deploy, uploads ./out to production
+```
+
+`bun run deploy` needs a Cloudflare login (`bunx wrangler login`) or the
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` environment variables. It uploads
+whatever is in `out/`, so build first. There is no automatic deploy on push.
+
+Response headers (cache, security, `noindex` on the workers.dev hostname) live in
+[`public/_headers`](./public/_headers), which the build copies into `out/`.
 
 ## Why Fumadocs
 

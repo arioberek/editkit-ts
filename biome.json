@@ -20,6 +20,8 @@
       "**/node_modules",
       "**/.turbo",
       "**/.next",
+      "**/out",
+      "**/.wrangler",
       "**/.source",
       "**/next-env.d.ts",
       "examples/mini-coding-agent/target",

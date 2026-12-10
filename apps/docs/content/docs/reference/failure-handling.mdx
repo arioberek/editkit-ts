@@ -22,12 +22,41 @@ prompt. The `reason` codes are stable identifiers you can branch on in code.
 | `ambiguous-match`          | The SEARCH block appears more than once.                           |
 | `hunk-context-mismatch`    | A unified-diff hunk's context lines don't appear in the file.      |
 | `missing-original`         | The file doesn't exist and `allowCreate` is `false`.               |
-| `invalid-format`           | The block can't be parsed.                                         |
+
+`ApplyFailureReason` also declares `invalid-format` and `io-error`. Both are reserved:
+no code path returns them today. A block that can't be parsed throws instead (see below).
+
+## Parse errors throw
+
+A SEARCH/REPLACE block with no file path is not reported as a failed result. `parseEdits`,
+`applyEdits`, `applyEditsSync` and `streamEdits` throw a plain `Error` whose message names
+the block's offset and says where the path belongs:
+
+```text
+SEARCH/REPLACE block at offset 0 has no associated path. Place the file path on the line
+directly before <<<<<<< SEARCH, or include it as the first line of the SEARCH block.
+```
+
+`applyEdits` and `applyEditsSync` return no results when this happens, even if the other
+blocks in the response are valid. `streamEdits` throws from the iterator, after it has
+yielded the edits that completed earlier in the stream. Catch the error and send its message
+back to the model, the same way you would a failure message.
 
 ## Retry pattern
 
 ```ts
-const results = await applyEdits(text, fileReader);
+let results: ApplyResult[];
+try {
+  results = await applyEdits(text, fileReader);
+} catch (err) {
+  // A block had no file path, so there are no results. The message is model-readable.
+  const message = err instanceof Error ? err.message : String(err);
+  const retryPrompt = `Your previous edit could not be parsed:\n${message}\n\nTry again.`;
+
+  // ... call the model with retryPrompt
+  return;
+}
+
 const failures = results.filter((r) => !r.ok);
 
 if (failures.length) {

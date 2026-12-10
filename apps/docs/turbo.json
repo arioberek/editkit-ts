@@ -4,7 +4,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", ".source/**"]
+      "outputs": [".next/**", "!.next/cache/**", ".source/**", "out/**"]
     },
     "dev": {
       "cache": false,

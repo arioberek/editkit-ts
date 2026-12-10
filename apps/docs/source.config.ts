@@ -2,6 +2,10 @@ import { defineConfig, defineDocs } from "fumadocs-mdx/config";
 
 export const docs = defineDocs({
   dir: "content/docs",
+  docs: {
+    // Keeps each page's processed Markdown so /llms-full.txt can read it with getText("processed").
+    postprocess: { includeProcessedMarkdown: true },
+  },
 });
 
 export default defineConfig({

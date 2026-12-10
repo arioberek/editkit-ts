@@ -71,6 +71,21 @@ const out = fuzzyReplace(originalText, searchText, replaceText);
 // { kind: "not-found" }
 ```
 
+## `parseSearchReplace(input)`, `parseUnifiedDiff(input)`, `parseWholeFile(input)`
+
+The per-format parsers that `parseEdits` runs. Each takes the LLM response and returns the
+edits of its own format (`SearchReplaceEdit[]`, `UnifiedDiffEdit[]`, `WholeFileEdit[]`). Use
+them when you already know which format you prompted for.
+
+```ts
+import { parseSearchReplace } from "editkit";
+
+const edits = parseSearchReplace(llmOutput);
+```
+
+`parseSearchReplace` throws an `Error` when a block has no file path, and so does every
+function built on it. See [failure handling](/docs/reference/failure-handling#parse-errors-throw).
+
 ## `detectFormats(input)`
 
 Heuristic detector. Returns the formats that appear in `input`, in priority order.
@@ -113,7 +128,8 @@ type ApplyFailureReason =
   | "ambiguous-match"
   | "hunk-context-mismatch"
   | "missing-original"
-  | "invalid-format";
+  | "invalid-format"   // reserved, not returned today
+  | "io-error";        // reserved, not returned today
 
 interface ApplyOptions {
   formats?: EditFormat[];

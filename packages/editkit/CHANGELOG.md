@@ -1,5 +1,13 @@
 # editkit
 
+## 0.2.1
+
+### Patch Changes
+
+- [`8b78620`](https://github.com/arioberek/editkit-ts/commit/8b7862060bd89a5c8d9fb1803af4aad0fe2855c2) - Insert replacement code literally. Sequences such as `$&`, `$$` and `$'` in a REPLACE body were expanded as `String.replace` patterns and corrupted the result.
+
+- [`4c6c804`](https://github.com/arioberek/editkit-ts/commit/4c6c804cb20184d450aa6b2c7c60a35b475dab25) - Apply multi-line SEARCH/REPLACE blocks that lost their indentation. They failed with `search-not-found` unless a blank line followed the matched code. Re-indented edits also keep a blank first line and the file's final newline.
+
 ## 0.2.0
 
 ### Minor Changes

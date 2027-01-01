@@ -199,3 +199,58 @@ describe("fuzzyReplace — trim-eol strategy", () => {
     if (r.kind === "ok") expect(r.text).toBe("hi\nbar\n");
   });
 });
+
+describe("indent-shift matching of parsed blocks", () => {
+  const block = (search: string, replace: string) =>
+    `cart.js\n<<<<<<< SEARCH\n${search}=======\n${replace}>>>>>>> REPLACE\n`;
+  const search = "const prices = items.map(\n  (item) => item.price\n);\n";
+  const replace = "const prices = items.map(\n  (item) => item.price * item.qty\n);\n";
+  const file = (next: string) =>
+    `function total(items) {\n  const prices = items.map(\n    (item) => item.price\n  );\n${next}`;
+  const fixed = (next: string) => file(next).replace("item.price", "item.price * item.qty");
+
+  for (const [name, next] of [
+    ["code", "  return sum(prices);\n}\n"],
+    ["a blank line", "\n  return sum(prices);\n}\n"],
+    ["the end of the file", ""],
+  ] as const) {
+    it(`re-indents a multi-line block followed by ${name}`, () => {
+      const [result] = applyEditsSync(block(search, replace), { "cart.js": file(next) });
+      expect(result?.ok).toBe(true);
+      if (result?.ok) expect(result.after).toBe(fixed(next));
+    });
+  }
+
+  it("deletes the matched lines when REPLACE is empty", () => {
+    const [result] = applyEditsSync(block("a();\nb();\n", ""), {
+      "cart.js": "{\n  a();\n  b();\n  c();\n}\n",
+    });
+    expect(result?.ok && result.after).toBe("{\n  c();\n}\n");
+  });
+
+  it("matches at the end of a file with no final newline", () => {
+    const [result] = applyEditsSync(block("a();\nb();\n", "x();\ny();\n"), {
+      "cart.js": "{\n  a();\n  b();",
+    });
+    expect(result?.ok && result.after).toBe("{\n  x();\n  y();");
+  });
+
+  it("keeps the final newline when the search text has none", () => {
+    const result = fuzzyReplace("{\n  a();\n  b();\n", "a();\nb();", "x();");
+    expect(result.kind === "ok" && result.text).toBe("{\n  x();\n");
+  });
+
+  it("keeps a blank first line of the file", () => {
+    const [result] = applyEditsSync(block("a();\nb();\n", "x();\n"), {
+      "cart.js": "\n  a();\n  b();\n",
+    });
+    expect(result?.ok && result.after).toBe("\n  x();\n");
+  });
+
+  it("reports a dropped-indent block that matches twice as ambiguous", () => {
+    const [result] = applyEditsSync(block("a();\nb();\n", "x();\n"), {
+      "cart.js": "{\n  a();\n  b();\n}\n{\n  a();\n  b();\n}\n",
+    });
+    expect(result?.ok === false && result.reason).toBe("ambiguous-match");
+  });
+});

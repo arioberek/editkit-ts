@@ -75,9 +75,13 @@ function countOccurrences(haystack: string, needle: string): number {
  * whose lines (after trimming the same minimum) match line-by-line. The leading
  * whitespace of the matched region in the original is then prepended to every
  * non-blank line of `replace` to produce the patched output.
+ *
+ * Parsed SEARCH bodies end in "\n". That newline ends the last line: it must not
+ * count as an extra blank line the file has to contain.
  */
 function tryIndentShift(original: string, search: string, replace: string): FuzzyReplaceResult {
-  const searchLines = search.split("\n");
+  const terminated = search.endsWith("\n");
+  const searchLines = (terminated ? search.slice(0, -1) : search).split("\n");
   const replaceLines = replace.split("\n");
 
   // Strip a common leading-whitespace prefix from search.
@@ -131,10 +135,18 @@ function tryIndentShift(original: string, search: string, replace: string): Fuzz
     .map((l) => (l.trim() === "" ? l : leading + stripPrefix(l, minReplaceIndent)))
     .join("\n");
 
-  const before = originalLines.slice(0, startLine).join("\n");
-  const after = originalLines.slice(startLine + dedentedSearch.length).join("\n");
-  const text =
-    (before === "" ? "" : `${before}\n`) + reindentedReplace + (after === "" ? "" : `\n${after}`);
+  const before = originalLines
+    .slice(0, startLine)
+    .map((l) => `${l}\n`)
+    .join("");
+  const rest = originalLines.slice(startLine + dedentedSearch.length);
+  let text: string;
+  if (rest.length === 0) {
+    // The match runs to the end of a file with no final newline: don't add one.
+    text = before + (terminated ? reindentedReplace.replace(/\n$/, "") : reindentedReplace);
+  } else {
+    text = before + reindentedReplace + (terminated ? "" : "\n") + rest.join("\n");
+  }
   return { kind: "ok", text, strategy: "indent-shift" };
 }
 

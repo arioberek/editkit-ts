@@ -15,7 +15,7 @@
     "format": "biome format --write .",
     "clean": "turbo run clean && rm -rf node_modules",
     "changeset": "changeset",
-    "version": "changeset version",
+    "version": "changeset version && biome format --write packages/editkit/package.json",
     "release": "turbo run build --filter=editkit && changeset publish"
   },
   "license": "MIT",

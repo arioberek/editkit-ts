@@ -39,7 +39,7 @@ export function fuzzyReplace(
   // 1. Exact match.
   const exact = countOccurrences(original, search);
   if (exact === 1) {
-    return { kind: "ok", text: original.replace(search, replace), strategy: "exact" };
+    return { kind: "ok", text: original.replace(search, () => replace), strategy: "exact" };
   }
   if (exact > 1) return { kind: "ambiguous", count: exact };
 

@@ -254,3 +254,9 @@ describe("indent-shift matching of parsed blocks", () => {
     expect(result?.ok === false && result.reason).toBe("ambiguous-match");
   });
 });
+
+it("inserts replacement text with $ patterns literally", () => {
+  const replace = 's.replace(re, "$&$$$1$\'");';
+  const result = fuzzyReplace("call();\n", "call();", replace);
+  expect(result.kind === "ok" && result.text).toBe(`${replace}\n`);
+});
